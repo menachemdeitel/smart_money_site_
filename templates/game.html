@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{% if lang == "he" %}משחק חיסכון{% else %}Savings Game{% endif %}</h2>
+<p>{% if lang == "he" %}בחר אם לקנות או לחסוך{% else %}Choose whether to buy or save{% endif %}</p>
+<button onclick="saveMoney()" class="btn btn-success">💰 {% if lang == "he" %}חסוך{% else %}Save{% endif %}</button>
+<button onclick="spendMoney()" class="btn btn-danger">🛒 {% if lang == "he" %}קנה{% else %}Spend{% endif %}</button>
+<p id="score">0</p>
+<script>
+let score = 0;
+function saveMoney(){ score += 10; document.getElementById('score').innerText = score; }
+function spendMoney(){ score -= 5; document.getElementById('score').innerText = score; }
+</script>
+{% endblock %}

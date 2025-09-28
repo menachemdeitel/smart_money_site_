@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>משחק חיסכון 🎮</h2>
+
+  <div id="game" style="max-width:700px;margin:0 auto;text-align:center;">
+    <p style="font-size:1.2rem">יתרה: <strong><span id="balance">...</span> ש"ח</strong></p>
+
+    <div style="margin:12px 0;">
+      <button id="btn-invest" style="padding:8px 12px;margin:6px;">השקעה (סיכון)</button>
+      <button id="btn-save"   style="padding:8px 12px;margin:6px;">חיסכון (בטוח)</button>
+      <button id="btn-spend"  style="padding:8px 12px;margin:6px;">בזבוז (מפתה)</button>
+      <button id="btn-reset"  style="padding:8px 12px;margin:6px;background:#f0f0f0;">איפוס</button>
+    </div>
+
+    <div id="message" style="min-height:36px;margin:8px 0;color:#333;"></div>
+
+    <h3>היסטוריית פעולות</h3>
+    <div style="max-height:220px;overflow:auto;border:1px solid #ddd;padding:8px;background:#fff;">
+      <ul id="history" style="list-style:none;padding:0;margin:0;"></ul>
+    </div>
+
+    <p style="font-size:0.9rem;color:#666;margin-top:10px;">
+      טיפ: המשחק שומר את המצב בדפדפן (localStorage). כדי להתחיל מחדש — לחץ/י על "איפוס".
+    </p>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const START_BALANCE = 1000;
+  const BALANCE_KEY = 'game_balance';
+  const HISTORY_KEY = 'game_history';
+
+  const balanceEl = document.getElementById('balance');
+  const msgEl = document.getElementById('message');
+  const historyEl = document.getElementById('history');
+
+  function getBalance(){
+    const b = localStorage.getItem(BALANCE_KEY);
+    return b !== null ? Number(b) : START_BALANCE;
+  }
+  function setBalance(v){
+    localStorage.setItem(BALANCE_KEY, String(v));
+    balanceEl.textContent = v;
+  }
+
+  function loadHistory(){
+    historyEl.innerHTML = '';
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    arr.forEach(item => {
+      const li = document.createElement('li');
+      li.style.padding = '6px 0';
+      li.textContent = item;
+      historyEl.appendChild(li);
+    });
+  }
+
+  function pushHistory(text){
+    const raw = localStorage.getItem(HISTORY_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    const entry = `${new Date().toLocaleString()} — ${text}`;
+    arr.unshift(entry);
+    if (arr.length > 100) arr.pop();
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+    const li = document.createElement('li'); li.style.padding='6px 0'; li.textContent = entry;
+    historyEl.prepend(li);
+  }
+
+  function showMessage(text, color){
+    msgEl.textContent = text;
+    msgEl.style.color = color || '#333';
+  }
+
+  // אתחול
+  setBalance(getBalance());
+  loadHistory();
+
+  // כפתור השקעה (סיכון)
+  document.getElementById('btn-invest').addEventListener('click', function(){
+    const r = Math.random();
+    let change;
+    if (r < 0.5) {
+      change = Math.floor(Math.random()*251) + 150;
+      showMessage(`השקעה הצליחה! +${change} ש"ח`, 'green');
+      pushHistory(`השקעה — רווח ${change} ש"ח`);
+    } else {
+      change = - (Math.floor(Math.random()*251) + 50);
+      showMessage(`השקעה נכשלה: ${change} ש"ח`, 'crimson');
+      pushHistory(`השקעה — הפסד ${-change} ש"ח`);
+    }
+    setBalance(getBalance() + change);
+  });
+
+  // כפתור חיסכון (בטוח)
+  document.getElementById('btn-save').addEventListener('click', function(){
+    const change = Math.floor(Math.random()*21) + 10;
+    showMessage(`חיסכון: +${change} ש"ח (ריבית קטנה)`, 'green');
+    pushHistory(`חיסכון — רווח קבוע ${change} ש"ח`);
+    setBalance(getBalance() + change);
+  });
+
+  // כפתור בזבוז
+  document.getElementById('btn-spend').addEventListener('click', function(){
+    const change = - (Math.floor(Math.random()*201) + 50);
+    showMessage(`בזבזת ${-change} ש"ח`, 'orange');
+    pushHistory(`בזבוז — הוצאה ${-change} ש"ח`);
+    setBalance(getBalance() + change);
+  });
+
+  // איפוס
+  document.getElementById('btn-reset').addEventListener('click', function(){
+    if (!confirm('אתה בטוח שברצונך לאפס את המשחק? כל ההיסטוריה תאבד.')) return;
+    localStorage.removeItem(BALANCE_KEY);
+    localStorage.removeItem(HISTORY_KEY);
+    setBalance(START_BALANCE);
+    historyEl.innerHTML = '';
+    showMessage('המשחק הותחל מחדש', '#333');
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{% if lang == "he" %}מונחים פיננסיים{% else %}Financial Terms{% endif %}</h2>
+<ul>
+  <li>{% if lang == "he" %}מניה - חלק מחברה{% else %}Stock - Part of a company{% endif %}</li>
+  <li>{% if lang == "he" %}אג"ח - הלוואה למדינה או חברה{% else %}Bond - Loan to gov or company{% endif %}</li>
+  <li>{% if lang == "he" %}ריבית דריבית{% else %}Compound Interest{% endif %}</li>
+</ul>
+{% endblock %}
